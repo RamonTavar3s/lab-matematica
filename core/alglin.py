@@ -34,6 +34,45 @@ def analisar_matriz_2x2(matriz: np.ndarray) -> dict:
     }
 
 
+def interpolar_matriz(matriz: np.ndarray, s: float) -> np.ndarray:
+    return (1.0 - s) * np.eye(2) + s * matriz
+
+
+@st.cache_data(show_spinner=False)
+def analisar_vetor_2d(matriz: np.ndarray, vetor: np.ndarray) -> dict:
+    M_sym = sp.Matrix(
+        [[sp.nsimplify(float(val), rational=True) for val in row] for row in matriz]
+    )
+    v_sym = sp.Matrix([sp.nsimplify(float(val), rational=True) for val in vetor])
+    Tv_sym = M_sym * v_sym
+
+    v_nulo = v_sym[0] == 0 and v_sym[1] == 0
+    esta_no_nucleo = Tv_sym[0] == 0 and Tv_sym[1] == 0
+
+    eh_autovetor = False
+    lambda_auto = None
+    if not v_nulo:
+        det_colinear = sp.simplify(v_sym[0] * Tv_sym[1] - v_sym[1] * Tv_sym[0])
+        if det_colinear == 0:
+            eh_autovetor = True
+            lambda_auto = (
+                sp.simplify(Tv_sym[0] / v_sym[0])
+                if v_sym[0] != 0
+                else sp.simplify(Tv_sym[1] / v_sym[1])
+            )
+
+    return {
+        "v_sym": v_sym,
+        "Tv_sym": Tv_sym,
+        "e1_sym": M_sym[:, 0],
+        "e2_sym": M_sym[:, 1],
+        "v_nulo": v_nulo,
+        "esta_no_nucleo": esta_no_nucleo,
+        "eh_autovetor": eh_autovetor,
+        "lambda_auto": lambda_auto,
+    }
+
+
 @st.cache_data(show_spinner=False)
 def gerar_malha_transformada(matriz: np.ndarray, limite: int = 5):
     coords = np.arange(-limite, limite + 1, 1)
