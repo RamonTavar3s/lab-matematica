@@ -1,15 +1,4 @@
-﻿# Laboratório Interativo de Matemática
-
-Aplicação web em Python (Streamlit, Plotly, SymPy e NumPy) para visualização geométrica e análise simbólica de conteúdos de graduação em Física e Matemática.
-
-## Módulos atuais
-
-- **Álgebra Linear 2D:** deformação da malha cartesiana, área do quadrado unitário (`|det A|`), imagem da base canônica, autoespaços reais e núcleo `ker(T)`.
-- **Cálculo II:** curvas paramétricas com vetor tangente e derivadas simbólicas (`dy/dx`, `d2y/dx2`), curvas polares com área e comprimento de arco, e explorador de cônicas polares por excentricidade.
-
-## Executar localmente
-@'
-import numpy as np
+﻿import numpy as np
 import streamlit as st
 import sympy as sp
 from sympy.parsing.sympy_parser import (
@@ -54,7 +43,7 @@ TRANSFORMACOES = standard_transformations + (
 
 
 def parse_expressao(texto: str) -> sp.Expr:
-    texto_limpo = texto.strip().replace("θ", "theta")
+    texto_limpo = texto.strip().replace("\u03b8", "theta")
     return parse_expr(
         texto_limpo,
         local_dict=SIMBOLOS_SEGUROS,
